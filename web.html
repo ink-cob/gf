@@ -207,7 +207,32 @@ body.in-chat #backBtn{display:inline-flex !important}
   <button onclick="setTheme('navy',this)"><span class="theme-menu-dot" style="background:#1e293b"></span> Синяя</button>
   <button onclick="setTheme('brown',this)"><span class="theme-menu-dot" style="background:#d4a373"></span> Коричневая</button>
 </div>
-
+<div id="auth" style="display:none">
+  <div class="card">
+    <div id="authMode">
+      <h1>Ink</h1>
+      <p class="sub">Войди по логину и паролю</p>
+      <div id="authMsg" class="msg-ok"></div>
+      <input id="inLogin" placeholder="Логин"/>
+      <input id="inPass" type="password" placeholder="Пароль"/>
+      <button class="btn" onclick="doLogin()">Войти</button>
+      <div class="row"><button class="btn ghost" onclick="switchTo('reg')">Регистрация</button></div>
+      <div class="row"><button class="btn ghost" onclick="openRecoveryBot()">Забыли пароль?</button></div>
+    </div>
+    <div id="regMode" style="display:none">
+      <h1>Регистрация</h1>
+      <p class="sub">Придумай логин, пароль и секретный вопрос</p>
+      <div id="regMsg" class="msg-ok"></div>
+      <input id="regLogin" placeholder="Логин (мин. 3)"/>
+      <input id="regPass" type="password" placeholder="Пароль (мин. 6)"/>
+      <input id="regPass2" type="password" placeholder="Повтори пароль"/>
+      <input id="regQuestion" placeholder="Секретный вопрос"/>
+      <input id="regAnswer" placeholder="Ответ на вопрос"/>
+      <button class="btn" onclick="doRegister()">Создать аккаунт</button>
+      <div class="row"><button class="btn ghost" onclick="switchTo('login')">Назад</button></div>
+    </div>
+  </div>
+</div>
 <div id="app">
   <header>
     <button id="backBtn" style="display:none" onclick="backToList()">←</button>
@@ -216,7 +241,6 @@ body.in-chat #backBtn{display:inline-flex !important}
     <div class="title" id="hTitle" onclick="openPanel('chatSettings')">Ink</div>
     <div class="spacer"></div>
     <button onclick="openPanel('shop')">💰<span class="tokens-badge" id="tokensCount">0</span></button>
-    <button onclick="openPanel('nftGallery')" title="Витрина НФТ">🖼️</button>
     <button onclick="window.open('adminInk96309630.html','_blank')" title="Ink Мастер" class="admin-btn">🛡️</button>
     <button onclick="openPanel('settings')" title="Настройки">⚙️</button>
   </header>
@@ -237,10 +261,10 @@ body.in-chat #backBtn{display:inline-flex !important}
       </div>
       <div id="messages"></div>
       <div class="composer">
-        <button class="emoji-btn" onclick="toast('Эмодзи','Демо')">😊</button>
-        <input id="msgInput" placeholder="Сообщение..." onkeydown="if(event.key==='Enter'){event.preventDefault();sendMsg();}"/>
-        <button class="send-btn" onclick="sendMsg()">➤</button>
-      </div>
+<button class="emoji-btn" onclick="openEmojiPicker()">😊</button>
+  <input id="msgInput" placeholder="Сообщение..." onkeydown="if(event.key==='Enter'){event.preventDefault();sendMsg();}"/>
+  <button class="send-btn" onclick="sendMsg()">➤</button>
+</div>
     </div>
   </div>
 </div>
@@ -260,19 +284,6 @@ body.in-chat #backBtn{display:inline-flex !important}
 <div class="panel" id="clanCreate"><div class="box"><div class="st-header"><button onclick="closePanel('clanCreate')">←</button><h2>Создать клан</h2><button onclick="closePanel('clanCreate')">✕</button></div><div class="st-body" id="clanCreateBody"></div></div></div>
 <div class="panel" id="clanRating"><div class="box"><div class="st-header"><button onclick="closePanel('clanRating')">←</button><h2>Рейтинг кланов</h2><button onclick="closePanel('clanRating')">✕</button></div><div class="st-body" id="clanRatingBody"></div></div></div>
 <div class="panel" id="hashtagsPanel"><div class="box"><div class="st-header"><button onclick="closePanel('hashtagsPanel')">←</button><h2>Хештеги</h2><button onclick="closePanel('hashtagsPanel')">✕</button></div><div class="st-body" id="hashtagsBody"></div></div></div>
-<div class="panel" id="nftGallery"><div class="box"><div class="st-header"><button onclick="closePanel('nftGallery')">←</button><h2>Витрина НФТ</h2><button onclick="closePanel('nftGallery')">✕</button></div><div class="st-body" id="nftBody"></div></div></div>
-
-<div id="nftCard" style="position:fixed;inset:0;z-index:85;background:rgba(10,6,20,.8);backdrop-filter:blur(6px);display:none;align-items:center;justify-content:center;padding:20px" onclick="closeNFTCard()">
-  <div style="background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--border2);border-radius:20px;padding:24px;width:100%;max-width:360px;text-align:center;position:relative" onclick="event.stopPropagation()">
-    <button onclick="closeNFTCard()" style="position:absolute;top:12px;right:12px;background:var(--panel3);border:1px solid var(--border2);color:var(--text2);width:32px;height:32px;border-radius:50%;cursor:pointer;font-size:16px">✕</button>
-    <div id="nftCardIcon" style="width:120px;height:120px;margin:0 auto 16px;border-radius:24px;background:linear-gradient(135deg,var(--accent-bright),var(--accent2));display:flex;align-items:center;justify-content:center;font-size:56px;overflow:hidden"></div>
-    <div id="nftCardName" style="font-size:22px;font-weight:800;margin-bottom:4px">—</div>
-    <div id="nftCardDesc" style="font-size:13.5px;color:var(--muted);margin-bottom:12px">—</div>
-    <div id="nftCardOwner" style="font-size:12.5px;color:var(--text2);margin-bottom:8px">—</div>
-    <div id="nftCardPrice" style="font-size:15px;font-weight:700;color:var(--accent-bright);margin-bottom:16px">—</div>
-    <div id="nftCardActions" style="display:flex;flex-direction:column;gap:8px"></div>
-  </div>
-</div>
 
 <div id="peerProfile" onclick="closePeerProfile()"><div class="box" onclick="event.stopPropagation()">
   <button class="like-btn" id="likeBtn" onclick="toggleLike(this)">🤍</button>
@@ -283,7 +294,7 @@ body.in-chat #backBtn{display:inline-flex !important}
   <label class="field-label">Пометка (видна только вам)</label>
   <input class="report-input" id="peerNote" placeholder="Например: Аня из дизайна"/>
   <div class="row"><button class="btn ghost" onclick="toast('Пометка','Сохранено')">💾 Сохранить пометку</button></div>
-  <div class="row"><button class="btn ghost" onclick="toast('Блокировка','Демо')">🚫 Заблокировать</button><button class="btn danger" onclick="closePeerProfile();openPanel('reportPanel')">⚠️ Пожаловаться</button></div>
+  <div class="row"><button class="btn ghost" onclick="togglePeerBlock()">🚫 Заблокировать</button><button class="btn danger" onclick="closePeerProfile();openPanel('reportPanel')">⚠️ Пожаловаться</button></div>
   <div class="row"><button class="btn ghost" onclick="closePeerProfile()">Закрыть</button></div>
 </div></div>
 
@@ -291,8 +302,14 @@ body.in-chat #backBtn{display:inline-flex !important}
 
 <script>
 const RATE = 2;
+const API = '/api';
 
 /* ==================== СОСТОЯНИЕ ==================== */
+let TOKEN = localStorage.getItem('ink_token') || null;
+let ME = null;
+let USERS = [];
+let CHATS = [];
+let TX = [];
 let CURRENT_CHAT = null;
 let CURRENT_PEER_ID = null;
 
@@ -303,12 +320,15 @@ const fmtDate = iso => { if(!iso) return '—'; try{ return new Date(iso).toLoca
 const fmtTime = iso => { if(!iso) return ''; try{ return new Date(iso).toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'}) }catch(e){ return '' } };
 const rub = t => (t*RATE).toLocaleString('ru-RU') + ' ₽';
 
-function nftIcon(n, size){
-  const s = size || 64;
-  if(n.img){
-    return `<img src="${esc(n.img)}" alt="${esc(n.name)}" style="width:${s}px;height:${s}px;object-fit:contain;border-radius:inherit;display:block" onerror="this.outerHTML='<span style=\\'font-size:${Math.round(s*0.5)}px\\'>${esc(n.icon||'💎')}</span>'">`;
-  }
-  return `<span style="font-size:${Math.round(s*0.5)}px">${esc(n.icon||'💎')}</span>`;
+async function api(path, method = 'GET', body = null) {
+  const headers = { 'Content-Type': 'application/json' };
+  if (TOKEN) headers['Authorization'] = 'Bearer ' + TOKEN;
+  const res = await fetch(API + path, {
+    method,
+    headers,
+    body: body ? JSON.stringify(body) : undefined
+  });
+  return res.json();
 }
 
 /* ==================== ТЕМЫ ==================== */
@@ -335,82 +355,69 @@ function renderChats(){
   const box = $('chatList');
   box.innerHTML = CHATS.map(c => `
     <div class="chat-item ${CURRENT_CHAT && CURRENT_CHAT.id===c.id?'active':''}" onclick="openChat(${c.id})">
-      <div class="avatar">${esc((c.title||'?')[0].toUpperCase())}</div>
+      <div class="avatar">${esc((c.name||c.title||'?')[0].toUpperCase())}</div>
       <div class="meta">
-        <div class="name">${esc(c.title)} ${c.type==='dm'?'· лс':c.type==='group'?'· группа':c.type==='clan'?'· клан':'· канал'}</div>
+        <div class="name">${esc(c.name||c.title)}</div>
         <div class="last">${esc(c.last_message || 'Нет сообщений')}</div>
       </div>
     </div>
   `).join('');
 }
-async function openChat(id) {
-  // 1. Находим чат в списке
+
+async function openChat(id){
   CURRENT_CHAT = CHATS.find(c => c.id === id);
-  if (!CURRENT_CHAT) return;
-
-  // 2. Включаем режим чата (скрываем сайдбар на телефонах)
+  if(!CURRENT_CHAT) return;
   document.body.classList.add('in-chat');
-  renderChats(); // Перерисовываем список, чтобы выделить активный
-
-  // 3. Показываем шапку чата (peer-bar)
+  renderChats();
   const peer = CURRENT_CHAT.peer_id ? USERS.find(u => u.id === CURRENT_CHAT.peer_id) : null;
   CURRENT_PEER_ID = peer ? peer.id : null;
-  
   $('peerBar').classList.add('show');
-  $('peerAvatar').textContent = peer ? peer.login[0].toUpperCase() : (CURRENT_CHAT.name || CURRENT_CHAT.title || '?')[0].toUpperCase();
-  $('peerName').innerHTML = esc(peer ? peer.login : (CURRENT_CHAT.name || CURRENT_CHAT.title));
+  $('peerAvatar').textContent = peer ? peer.login[0].toUpperCase() : (CURRENT_CHAT.name||CURRENT_CHAT.title||'?')[0].toUpperCase();
+  $('peerName').innerHTML = esc(peer ? peer.login : (CURRENT_CHAT.name||CURRENT_CHAT.title));
   $('peerStatus').textContent = peer ? (peer.is_online ? 'в сети' : 'был(а) недавно') : 'Группа';
-
-  // 4. Загружаем сообщения с СЕРВЕРА
   try {
-    const messagesFromServer = await api('/messages/' + id);
-    renderMessages(messagesFromServer);
-  } catch (e) {
-    console.error('Ошибка загрузки сообщений:', e);
+    const messages = await api('/messages/' + id);
+    renderMessages(messages);
+  } catch(e){
     $('messages').innerHTML = '<div style="color:var(--danger);text-align:center;padding:20px">Ошибка загрузки сообщений</div>';
   }
 }
-function renderMessages(msgs) {
+
+function renderMessages(msgs){
   const box = $('messages');
   box.innerHTML = '<div class="mesh-glow"></div>';
-  
-  if (!msgs || msgs.length === 0) {
+  if(!msgs || !msgs.length){
     box.innerHTML += '<div style="color:var(--muted);text-align:center;margin-top:20px;font-size:14px">Сообщений пока нет. Напишите первым!</div>';
     return;
   }
-
   msgs.forEach(m => {
     const el = document.createElement('div');
     el.className = 'msg ' + (m.sender_id === ME.id ? 'me' : 'them');
-    
     let html = '';
-    // Если сообщение не от меня, показываем имя отправителя
-    if (m.sender_id !== ME.id) {
+    if(m.sender_id !== ME.id){
       const u = USERS.find(u => u.id === m.sender_id);
-      if (u) html += `<span class="sname">${esc(u.login)}</span>`;
+      if(u) html += `<span class="sname">${esc(u.login)}</span>`;
     }
-    
     html += esc(m.text || '');
     html += `<span class="time">${fmtTime(m.created_at)}${m.sender_id === ME.id ? '<span class="ticks">✓✓</span>' : ''}</span>`;
-    
     el.innerHTML = html;
     box.appendChild(el);
   });
-  
-  // Прокрутка вниз
   box.scrollTop = box.scrollHeight;
 }
+
 function backToList(){ document.body.classList.remove('in-chat'); }
-async function send() {
-  if (!CURRENT_CHAT) return;
+
+async function sendMsg(){
+  if(!CURRENT_CHAT) return;
   const inp = $('msgInput');
   const text = inp.value.trim();
-  if (!text) return;
+  if(!text) return;
   inp.value = '';
   try {
-    await api('/messages', 'POST', { chat_id: CURRENT_CHAT.id, text: text });
+    await api('/messages', 'POST', { chat_id: CURRENT_CHAT.id, text });
     openChat(CURRENT_CHAT.id);
-  } catch (e) {
+  } catch(e){
     toast('Ошибка', 'Не удалось отправить');
   }
 }
@@ -431,7 +438,6 @@ function openPanel(id){
   else if(id==='clanCreate') renderClanCreate();
   else if(id==='clanRating') renderClanRating();
   else if(id==='hashtagsPanel') renderHashtags();
-  else if(id==='nftGallery') renderNFT();
   const p = $(id); if(p) p.classList.add('open');
 }
 function closePanel(id){ const p=$(id); if(p) p.classList.remove('open'); }
@@ -452,21 +458,36 @@ function renderSettings(){
       <div class="st-row" onclick="openPanel('clansList')"><div class="icon">🛡️</div><div class="txt"><div class="t1">Кланы</div><div class="t2">Список, рейтинг, создание</div></div></div>
       <div class="st-row" onclick="openPanel('hashtagsPanel')"><div class="icon">#️⃣</div><div class="txt"><div class="t1">Хештеги</div><div class="t2">Популярные теги</div></div></div>
       <div class="st-row" onclick="openPanel('reportPanel')"><div class="icon">⚠️</div><div class="txt"><div class="t1">Жалоба</div><div class="t2">Пожаловаться на нарушение</div></div></div>
+      <div class="st-row" onclick="logout()"><div class="icon">🚪</div><div class="txt"><div class="t1">Выйти из аккаунта</div><div class="t2">Завершить сессию</div></div></div>
+      <div class="st-row" onclick="deleteAccount()"><div class="icon">🗑️</div><div class="txt"><div class="t1">Удалить аккаунт</div><div class="t2">Безвозвратно</div></div></div>
     </div>`;
-<div class="st-row" onclick="logout()"><div class="icon">🚪</div><div class="txt"><div class="t1">Выйти из аккаунта</div><div class="t2">Завершить сессию</div></div></div>
-<div class="st-row" onclick="deleteAccount()"><div class="icon">🗑️</div><div class="txt"><div class="t1">Удалить аккаунт</div><div class="t2">Безвозвратно</div></div></div>
 }
+
+function logout(){
+  if(confirm('Выйти из аккаунта?')){
+    localStorage.removeItem('ink_token');
+    location.reload();
+  }
+}
+
+async function deleteAccount(){
+  if(confirm('Вы уверены, что хотите удалить аккаунт?')){
+    await api('/users/me', 'DELETE');
+    localStorage.removeItem('ink_token');
+    location.reload();
+  }
+}
+
 function renderProfile(){
   $('editProfileBody').innerHTML = `
-    <div class="hero"><div class="avatar lg" style="margin:0 auto 10px">${esc(ME.avatar_emoji)}</div><div class="name">${esc(ME.login)} ${ME.premium?'<span class="premium-badge">PRO</span>':''}</div><div class="sub">@${esc(ME.inkname)}</div></div>
-    <label class="field-label">Имя <span style="color:var(--danger)">*</span></label><input class="report-input" id="pfName" value="${esc(ME.name)}"/>
-    <label class="field-label">Inkname <span style="color:var(--danger)">*</span></label><input class="report-input" id="pfInk" value="${esc(ME.inkname)}"/>
-    <label class="field-label">О себе</label><textarea class="report-input" id="pfBio">${esc(ME.bio)}</textarea>
+    <div class="hero"><div class="avatar lg" style="margin:0 auto 10px">${esc(ME.avatar_emoji||'🙂')}</div><div class="name">${esc(ME.login)} ${ME.premium?'<span class="premium-badge">PRO</span>':''}</div><div class="sub">@${esc(ME.inkname||ME.login)}</div></div>
+    <label class="field-label">Имя <span style="color:var(--danger)">*</span></label><input class="report-input" id="pfName" value="${esc(ME.name||ME.login)}"/>
+    <label class="field-label">Inkname <span style="color:var(--danger)">*</span></label><input class="report-input" id="pfInk" value="${esc(ME.inkname||ME.login)}"/>
+    <label class="field-label">О себе</label><textarea class="report-input" id="pfBio">${esc(ME.bio||'')}</textarea>
     <label class="field-label">Аватар (эмодзи)</label>
-    <div class="avatar-picker">${['🙂','😎','🦊','🐱','🐼','🐸','🦉','🦄','🐉','👾','🤖','🎨','🌙','⭐','🔥','💎','🛡️','🍀'].map(e=>`<button class="${e===ME.avatar_emoji?'sel':''}" onclick="pickAvatar(this,'${e}')">${e}</button>`).join('')}</div>
+    <div class="avatar-picker">${['🙂','😎','🦊','🐱','🐼','🐸','🦉','🦄','🐉','👾','🤖','🎨','🌙','⭐','🔥','💎','🛡️','🍀'].map(e=>`<button class="${e===(ME.avatar_emoji||'🙂')?'sel':''}" onclick="pickAvatar(this,'${e}')">${e}</button>`).join('')}</div>
     <div class="row" style="margin-top:14px">
       <button class="btn" onclick="saveProfile()">Сохранить</button>
-      <button class="btn gold" onclick="closePanel('editProfile');openPanel('nftGallery')">🖼️ Витрина</button>
     </div>`;
 }
 function pickAvatar(btn, e){
@@ -475,20 +496,6 @@ function pickAvatar(btn, e){
   document.querySelector('#editProfile .hero .avatar').textContent = e;
   ME.avatar_emoji = e;
 }
-function logout() {
-  if (confirm('Выйти из аккаунта?')) {
-    localStorage.removeItem('ink_token');
-    location.reload();
-  }
-}
-
-async function deleteAccount() {
-  if (confirm('Вы уверены, что хотите удалить аккаунт?')) {
-    await fetch('/api/users/me', { method: 'DELETE', headers: { 'Authorization': 'Bearer ' + TOKEN } });
-    localStorage.removeItem('ink_token');
-    location.reload();
-  }
-}
 function saveProfile(){
   ME.name = $('pfName').value.trim();
   ME.inkname = $('pfInk').value.trim();
@@ -496,6 +503,7 @@ function saveProfile(){
   toast('Профиль','Сохранено');
   closePanel('editProfile');
 }
+
 function renderPremium(){
   $('premiumBody').innerHTML = `
     <div class="balance-card"><div class="lbl">Premium статус</div><div class="num">${ME.premium?'PRO':'—'}</div><div style="font-size:12.5px;color:var(--muted)">${ME.premium_until?'до '+ME.premium_until:'не активен'}</div></div>
@@ -504,16 +512,23 @@ function renderPremium(){
     <div class="row" style="margin-top:14px"><button class="btn gold" onclick="closePanel('premiumPanel');openPanel('shop')">Открыть покупки</button></div>`;
 }
 
-/* ==================== ПОКУПКИ (за реальные деньги) ==================== */
+/* ==================== ПОКУПКИ (ЮMoney) ==================== */
 function renderShop(){
-  const packagesHTML = Object.entries(PACKAGES).map(([id, p]) => `
+  const packages = [
+    { id:'pro_month', name:'Месяц Pro', tokens:30, price:50 },
+    { id:'tokens_100', name:'100 токенов', tokens:100, price:50 },
+    { id:'tokens_500', name:'500 токенов', tokens:500, price:200 },
+    { id:'tokens_1000', name:'1000 токенов', tokens:1000, price:350 },
+    { id:'premium', name:'Premium (30 дней)', tokens:0, price:150 }
+  ];
+  const packagesHTML = packages.map(p => `
     <div class="card-info">
       <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
         <div>
           <div style="font-weight:600;margin-bottom:4px">${esc(p.name)}</div>
-          <div style="color:var(--muted);font-size:13px">+${p.tokens} токенов · ${p.price} ₽</div>
+          <div style="color:var(--muted);font-size:13px">${p.tokens?('+'+p.tokens+' токенов · '):''}${p.price} ₽</div>
         </div>
-        <button class="btn gold sm" style="flex:0 0 auto" onclick="payPackage('${id}')">Купить</button>
+        <button class="btn gold sm" style="flex:0 0 auto" onclick="payYooMoney('${p.id}', ${p.price})">Купить</button>
       </div>
     </div>
   `).join('');
@@ -530,14 +545,15 @@ function renderShop(){
       </div>
     </div>`;
 }
-function payPackage(id) {
-  const p = PACKAGES[id];
-  if (!p) return;
+
+function payYooMoney(id, amount){
+  if(!ME) return;
   const label = 'u_' + ME.id + '_' + id;
-  const url = `https://yoomoney.ru/quickpay/confirm.xml?receiver=4100119641522628&quickpay-form=button&paymentType=AC&sum=${p.price}&label=${encodeURIComponent(label)}&targets=${encodeURIComponent('Оплата в Ink: ' + p.name)}&successURL=${encodeURIComponent('https://ink-chat.ru/web.html?payment=success')}`;
+  const url = `https://yoomoney.ru/quickpay/confirm.xml?receiver=4100119641522628&quickpay-form=button&paymentType=AC&sum=${amount}&label=${encodeURIComponent(label)}&targets=${encodeURIComponent('Оплата в Ink: ' + id)}&successURL=${encodeURIComponent('https://ink-chat.ru/web.html?payment=success')}`;
   window.open(url, '_blank');
   toast('Оплата', 'Перенаправление на ЮMoney...');
 }
+
 function redeemPromo(){
   const code = $('promoInput').value.trim().toUpperCase();
   if(!code) return toast('Промокод', 'Введи код');
@@ -545,7 +561,6 @@ function redeemPromo(){
     ME.tokens += 100;
     $('tokensCount').textContent = fmt(ME.tokens);
     const balEl = $('shopBalance'); if(balEl) balEl.textContent = fmt(ME.tokens);
-    TX.unshift({ id: Date.now(), title: 'Промокод', amount: 100, created_at: new Date().toISOString() });
     toast('Промокод', '+100 токенов');
   } else { toast('Промокод', 'Неверный код'); }
 }
@@ -559,42 +574,31 @@ function renderWallet(){
       <button class="btn ghost" onclick="openTransfer()">📤 Передать</button>
     </div>
     <div class="row" style="flex-wrap:wrap">
-      <button class="btn gold" onclick="openSellNFT()">💎 Продать НФТ</button>
       <button class="btn ghost" onclick="openPanel('clickerPanel')">🖱️ Кликер</button>
     </div>
     <div class="st-section" style="margin-top:18px"><h3>Быстрые действия</h3>
       <div class="st-row" onclick="openPanel('transactions')"><div class="icon">📜</div><div class="txt"><div class="t1">История транзакций</div><div class="t2">Все операции</div></div></div>
-      <div class="st-row" onclick="openPanel('nftGallery')"><div class="icon">🖼️</div><div class="txt"><div class="t1">Витрина НФТ</div><div class="t2">Украшения и статуэтки</div></div></div>
     </div>`;
 }
 function openTransfer(){
   const to = prompt('Inkname получателя:'); if(!to) return;
   const amount = Number(prompt('Сумма токенов:')); if(!amount || amount <= 0) return;
   if(ME.tokens < amount) return toast('Ошибка','Недостаточно токенов');
-  const u = USERS.find(x => x.inkname.toLowerCase() === to.toLowerCase());
+  const u = USERS.find(x => (x.inkname||'').toLowerCase() === to.toLowerCase() || (x.login||'').toLowerCase() === to.toLowerCase());
   if(!u) return toast('Ошибка','Получатель не найден');
   ME.tokens -= amount;
   $('tokensCount').textContent = fmt(ME.tokens);
-  TX.unshift({ id: Date.now(), title: 'Перевод для '+u.login, amount: -amount, created_at: new Date().toISOString() });
   toast('Перевод', amount+' → '+u.login);
   renderWallet();
 }
-function openSellNFT(){
-  const owned = NFTS.filter(n => n.owner === ME.id);
-  if(!owned.length) return toast('НФТ', 'У вас нет НФТ');
-  const name = prompt('Какой НФТ продать?\n' + owned.map(n=>n.name).join('\n'));
-  if(!name) return;
-  const nft = owned.find(n => n.name.toLowerCase() === name.toLowerCase());
-  if(!nft) return toast('НФТ', 'Не найдено');
-  sellNFT(nft.id);
-}
 function renderTransactions(){
   $('transactionsBody').innerHTML = TX.length ? TX.map(t=>`
-    <div class="tx-row"><div class="ico ${t.amount>0?'in':'out'}">${t.amount>0?'↓':'↑'}</div><div class="info"><div class="t1">${esc(t.title)}</div><div class="t2">${fmtDate(t.created_at)}</div></div><div class="amount ${t.amount>0?'pos':'neg'}">${t.amount>0?'+':''}${t.amount}</div></div>
+    <div class="tx-row"><div class="ico ${t.amount>0?'in':'out'}">${t.amount>0?'↓':'↑'}</div><div class="info"><div class="t1">${esc(t.title||t.reason||'Операция')}</div><div class="t2">${fmtDate(t.created_at||t.at)}</div></div><div class="amount ${t.amount>0?'pos':'neg'}">${t.amount>0?'+':''}${t.amount}</div></div>
   `).join('') : '<div style="color:var(--muted);text-align:center;padding:30px">Транзакций нет</div>';
 }
 
 /* ==================== КЛИКЕР ==================== */
+let CLICK = { total:0, tokens:0, toNext:1000 };
 function renderClicker(){
   $('clickerBody').innerHTML = `
     <div class="balance-card"><div class="lbl">Заработано</div><div class="num" id="clNum">${CLICK.tokens}</div><div style="font-size:12.5px;color:var(--muted)">До следующего: ${CLICK.toNext}</div></div>
@@ -619,12 +623,12 @@ function renderCreateChat(){
   $('createChatBody').innerHTML = `
     <label class="field-label">Название</label><input class="report-input" id="newChatTitle" placeholder="Например: Друзья"/>
     <label class="field-label">Тип</label>
-    <div class="st-row" onclick="selectChatType(this,'dm')"><div class="icon">💬</div><div class="txt"><div class="t1">Личные сообщения (ЛС)</div><div class="t2">Один на один</div></div></div>
+    <div class="st-row" onclick="selectChatType(this,'private')"><div class="icon">💬</div><div class="txt"><div class="t1">Личные сообщения (ЛС)</div><div class="t2">Один на один</div></div></div>
     <div class="st-row" onclick="selectChatType(this,'group')"><div class="icon">👥</div><div class="txt"><div class="t1">Группа</div><div class="t2">Несколько участников</div></div></div>
     <div class="st-row" onclick="selectChatType(this,'channel')"><div class="icon">📢</div><div class="txt"><div class="t1">Канал</div><div class="t2">Только админы пишут</div></div></div>
-    <label class="field-label">Добавить людей (по Inkname)</label>
+    <label class="field-label">Добавить людей (по логину)</label>
     <div class="row" style="margin-top:0">
-      <input class="report-input" id="newChatSearch" placeholder="Inkname" style="margin:0"/>
+      <input class="report-input" id="newChatSearch" placeholder="Логин" style="margin:0"/>
       <button class="btn ghost" style="width:auto;flex:0 0 auto" onclick="searchInk()">Найти</button>
     </div>
     <div id="newChatFound" style="margin-top:10px"></div>
@@ -640,11 +644,11 @@ function selectChatType(el, type){
 function searchInk(){
   const q = $('newChatSearch').value.trim().toLowerCase();
   if(!q) return;
-  const found = USERS.filter(u => u.inkname.toLowerCase().includes(q));
+  const found = USERS.filter(u => (u.login||'').toLowerCase().includes(q));
   $('newChatFound').innerHTML = found.length ? found.map(u => `
     <div class="st-row" onclick="addMember(${u.id})">
-      <div class="icon">${esc(u.avatar_emoji)}</div>
-      <div class="txt"><div class="t1">${esc(u.login)}</div><div class="t2">@${esc(u.inkname)}</div></div>
+      <div class="icon">${esc(u.avatar_emoji||'🙂')}</div>
+      <div class="txt"><div class="t1">${esc(u.login)}</div><div class="t2">ID: ${u.id}</div></div>
       <div style="color:var(--accent-bright)">+</div>
     </div>
   `).join('') : '<div style="color:var(--muted);text-align:center;padding:10px">Не найдено</div>';
@@ -655,66 +659,45 @@ function addMember(id){
   if(!window._newChatMembers.find(m=>m.id===id)) window._newChatMembers.push(u);
   toast('Добавлен', u.login);
 }
-function createChat(){
+async function createChat(){
   const title = $('newChatTitle').value.trim() || 'Новый чат';
-  const id = Math.max(...CHATS.map(c=>c.id), 0) + 1;
-  const members = window._newChatMembers || [];
-  const memberIds = [ME.id, ...members.map(m=>m.id)];
-  CHATS.unshift({
-    id, title, type: window._newChatType,
-    peer_id: window._newChatType==='dm' && members[0] ? members[0].id : null,
-    last_message: 'Чат создан',
-    members: memberIds
-  });
-  MSGS[id] = [];
-  renderChats(); closePanel('createChat');
-  toast('Чат','Создан');
+  const members = (window._newChatMembers || []).map(m => m.id);
+  const type = window._newChatType;
+  try {
+    const chat = await api('/chats', 'POST', { name: title, type, members });
+    CHATS.unshift(chat);
+    renderChats();
+    closePanel('createChat');
+    toast('Чат', 'Создан');
+  } catch(e){
+    toast('Ошибка', 'Не удалось создать чат');
+  }
 }
 
 /* ==================== НАСТРОЙКИ ЧАТА ==================== */
 function renderChatSettings(){
   if(!CURRENT_CHAT) return;
   const c = CURRENT_CHAT;
-  const typeLabel = c.type === 'dm' ? 'Личные сообщения' :
-                    c.type === 'group' ? 'Группа' :
-                    c.type === 'clan' ? 'Клан' : 'Канал';
-  const members = (c.members || []).map(id => USERS.find(u=>u.id===id) || (id===ME.id?ME:null)).filter(Boolean);
-  const membersHTML = members.length ? members.map(m=>`
-    <div class="st-row">
-      <div class="avatar sm">${esc(m.avatar_emoji || m.login[0].toUpperCase())}</div>
-      <div class="txt"><div class="t1">${esc(m.login)}</div><div class="t2">@${esc(m.inkname||'')}</div></div>
-    </div>`).join('') : '<div style="color:var(--muted);text-align:center;padding:10px">Участников пока нет</div>';
-
+  const typeLabel = c.type === 'private' ? 'Личные сообщения' :
+                    c.type === 'group' ? 'Группа' : 'Канал';
   $('chatSettingsTitle').textContent = 'Настройки · ' + typeLabel;
   $('chatSettingsBody').innerHTML = `
-    <div class="hero"><div class="name">${esc(c.title)}</div><div class="sub">${typeLabel}</div></div>
+    <div class="hero"><div class="name">${esc(c.name||c.title)}</div><div class="sub">${typeLabel}</div></div>
     <label class="field-label">Название</label>
-    <input class="report-input" id="csTitle" value="${esc(c.title)}"/>
+    <input class="report-input" id="csTitle" value="${esc(c.name||c.title)}"/>
     <div class="row"><button class="btn" onclick="saveChatTitle()">Сохранить название</button></div>
-    <div class="st-section" style="margin-top:18px"><h3>Участники</h3>${membersHTML}</div>
     <div class="st-section"><h3>Действия</h3>
-      <div class="st-row"><div class="icon">🔔</div><div class="txt"><div class="t1">Уведомления</div><div class="t2">Для этого чата</div></div><div class="switch on" onclick="this.classList.toggle('on')"></div></div>
       <div class="st-row" onclick="openPanel('reportPanel')"><div class="icon">⚠️</div><div class="txt"><div class="t1">Пожаловаться</div><div class="t2">Нарушение правил</div></div></div>
-      ${c.type !== 'dm' ? `<div class="st-row" onclick="deleteChat(${c.id})"><div class="icon">🗑️</div><div class="txt"><div class="t1">Удалить ${c.type==='channel'?'канал':'чат'}</div><div class="t2">Безвозвратно</div></div></div>` : ''}
     </div>`;
 }
-function saveChatTitle(){
+async function saveChatTitle(){
   if(!CURRENT_CHAT) return;
   const t = $('csTitle').value.trim();
   if(!t) return toast('Ошибка','Введи название');
-  CURRENT_CHAT.title = t;
+  await api('/chats/' + CURRENT_CHAT.id, 'PUT', { name: t });
+  CURRENT_CHAT.name = t;
   renderChats();
   toast('Сохранено','Название обновлено');
-}
-function deleteChat(id){
-  if(!confirm('Удалить чат?')) return;
-  const idx = CHATS.findIndex(c=>c.id===id);
-  if(idx >= 0) CHATS.splice(idx, 1);
-  delete MSGS[id];
-  renderChats();
-  backToList();
-  closePanel('chatSettings');
-  toast('Чат','Удалён');
 }
 
 /* ==================== ЖАЛОБА ==================== */
@@ -734,31 +717,25 @@ function selectReason(el){
   el.style.borderColor='var(--accent)';
   REPORT_REASON = el.querySelector('.t1').textContent;
 }
-function sendReport(){
+async function sendReport(){
   const c = $('reportComment').value.trim();
   if(!REPORT_REASON) return toast('Жалоба','Выберите причину');
   if(!c) return toast('Жалоба','Комментарий обязателен');
+  await api('/reports', 'POST', { target_login: CURRENT_PEER_ID ? (USERS.find(u=>u.id===CURRENT_PEER_ID)||{}).login : 'unknown', reason: REPORT_REASON + ': ' + c });
   toast('Жалоба','Отправлена');
   closePanel('reportPanel');
 }
 
 /* ==================== КЛАНЫ ==================== */
+let CLANS = [];
 function renderClans(){
   $('clansListBody').innerHTML = `
-    <div class="row"><button class="btn" onclick="openPanel('clanCreate')">Создать клан</button><button class="btn ghost" onclick="openPanel('clanRating')">🏆 Рейтинг</button></div>
+    <div class="row"><button class="btn" onclick="openPanel('clanCreate')">Создать клан</button></div>
     <div class="st-section" style="margin-top:18px"><h3>Мои кланы</h3>
-    ${CLANS.map(c=>`
-      <div class="st-row" onclick="openClanChat(${c.id})">
-        <div class="icon">🛡️</div>
-        <div class="txt"><div class="t1">${esc(c.name)}</div><div class="t2">Участников: ${c.members} · Открыть группу</div></div>
-      </div>`).join('') || '<div style="color:var(--muted);text-align:center;padding:10px">Кланов нет</div>'}
+    ${CLANS.length ? CLANS.map(c=>`
+      <div class="st-row"><div class="icon">🛡️</div><div class="txt"><div class="t1">${esc(c.name)}</div><div class="t2">Участников: ${c.members||1}</div></div></div>
+    `).join('') : '<div style="color:var(--muted);text-align:center;padding:10px">Кланов нет</div>'}
     </div>`;
-}
-function openClanChat(clanId){
-  const clan = CLANS.find(c=>c.id===clanId);
-  if(!clan || !clan.chat_id) return toast('Клан','Группа не найдена');
-  closePanel('clansList');
-  openChat(clan.chat_id);
 }
 function renderClanCreate(){
   $('clanCreateBody').innerHTML = `
@@ -768,122 +745,33 @@ function renderClanCreate(){
 function createClan(){
   const name = $('clanName').value.trim();
   if(!name) return toast('Ошибка','Введи название');
-  const clanId = Date.now();
-  const chatId = Math.max(...CHATS.map(c=>c.id), 0) + 1;
-  CLANS.push({ id: clanId, name, members: 1, score: 0, chat_id: chatId });
-  CHATS.unshift({ id: chatId, title: 'Клан «' + name + '»', type: 'clan', peer_id: null, clan_id: clanId, members: [ME.id], last_message: 'Клан создан' });
-  MSGS[chatId] = [];
-  renderChats(); renderClans();
+  CLANS.push({ id: Date.now(), name, members: 1 });
+  renderClans();
   closePanel('clanCreate');
-  toast('Клан', 'Создан · группа «' + name + '»');
+  toast('Клан', 'Создан');
 }
 function renderClanRating(){
-  $('clanRatingBody').innerHTML = [...CLANS].sort((a,b)=>b.score-a.score).map((c,i)=>`
-    <div class="st-row"><div class="icon">${i+1}</div><div class="txt"><div class="t1">${esc(c.name)}</div><div class="t2">${c.members} участников · ${c.score} очков</div></div></div>
-  `).join('');
+  $('clanRatingBody').innerHTML = [...CLANS].sort((a,b)=>(b.members||0)-(a.members||0)).map((c,i)=>`
+    <div class="st-row"><div class="icon">${i+1}</div><div class="txt"><div class="t1">${esc(c.name)}</div><div class="t2">${c.members||1} участников</div></div></div>
+  `).join('') || '<div style="color:var(--muted);text-align:center;padding:10px">Нет кланов</div>';
 }
 
 /* ==================== ХЕШТЕГИ ==================== */
+let HASHTAGS = [];
 function renderHashtags(){
-  $('hashtagsBody').innerHTML = HASHTAGS.map(t=>`
+  $('hashtagsBody').innerHTML = HASHTAGS.length ? HASHTAGS.map(t=>`
     <div class="st-row"><div class="icon">#</div><div class="txt"><div class="t1">${esc(t.name)}</div><div class="t2">${t.count} упоминаний</div></div></div>
-  `).join('');
-}
-
-/* ==================== НФТ ==================== */
-function renderNFT(){
-  const owned = NFTS.filter(n => n.owner === ME.id);
-  const available = NFTS.filter(n => !n.owner);
-  $('nftBody').innerHTML = `
-    <div class="st-section"><h3>Доступные</h3>
-    ${available.length ? available.map(n=>`
-      <div class="nft-card" onclick="openNFTCard('${n.id}')">
-        <div class="nft-icon">${nftIcon(n, 64)}</div>
-        <div class="nft-info">
-          <div class="nft-name">${esc(n.name)}</div>
-          <div class="nft-desc">${esc(n.desc)}</div>
-          <div class="nft-price">${n.price} токенов · ${rub(n.price)}</div>
-        </div>
-      </div>`).join('') : '<div style="color:var(--muted);text-align:center;padding:10px">Все НФТ куплены</div>'}
-    </div>
-    <div class="st-section"><h3>Мои НФТ</h3>
-    ${owned.length ? owned.map(n=>`
-      <div class="nft-card nft-owned" onclick="openNFTCard('${n.id}')">
-        <div class="nft-icon">${nftIcon(n, 64)}</div>
-        <div class="nft-info">
-          <div class="nft-name">${esc(n.name)}</div>
-          <div class="nft-desc">${esc(n.desc)}</div>
-        </div>
-      </div>`).join('') : '<div style="color:var(--muted);text-align:center;padding:10px">У вас пока нет НФТ</div>'}
-    </div>`;
-}
-function openNFTCard(id){
-  const n = NFTS.find(x=>x.id===id);
-  if(!n) return;
-  const isMine = n.owner === ME.id;
-  const owner = n.owner ? (n.owner === ME.id ? ME : USERS.find(u=>u.id===n.owner)) : null;
-  $('nftCardIcon').innerHTML = nftIcon(n, 120);
-  $('nftCardName').textContent = n.name;
-  $('nftCardDesc').textContent = n.desc || '—';
-  $('nftCardOwner').textContent = owner ? ('Владелец: ' + owner.login) : 'Ничей';
-  $('nftCardPrice').textContent = n.price + ' токенов · ' + rub(n.price);
-  let actions = '';
-  if(!n.owner){
-    actions += `<button class="btn gold" onclick="buyNFT('${n.id}');closeNFTCard()">Купить за ${n.price}</button>`;
-  } else if(isMine){
-    actions += `<button class="btn ghost" onclick="giftNFT('${n.id}');closeNFTCard()">Передать</button>`;
-    actions += `<button class="btn danger" onclick="sellNFT('${n.id}');closeNFTCard()">Продать</button>`;
-  }
-  $('nftCardActions').innerHTML = actions;
-  $('nftCard').style.display = 'flex';
-}
-function closeNFTCard(){ $('nftCard').style.display = 'none'; }
-function buyNFT(id){
-  const n = NFTS.find(x=>x.id===id);
-  if(!n) return;
-  const to = prompt('Inkname получателя (оставь пустым — себе):');
-  const recipient = to ? USERS.find(u => u.inkname.toLowerCase() === to.toLowerCase()) : ME;
-  if(!recipient) return toast('НФТ', 'Получатель не найден');
-  if(ME.tokens < n.price) return toast('НФТ','Недостаточно токенов');
-  ME.tokens -= n.price;
-  n.owner = recipient.id;
-  $('tokensCount').textContent = fmt(ME.tokens);
-  TX.unshift({ id: Date.now(), title: 'Покупка «'+n.name+'»', amount: -n.price, created_at: new Date().toISOString() });
-  toast('НФТ', 'Куплено: '+n.name);
-  renderNFT();
-}
-function giftNFT(id){
-  const n = NFTS.find(x=>x.id===id);
-  if(!n) return;
-  const to = prompt('Inkname получателя:'); if(!to) return;
-  const u = USERS.find(x => x.inkname.toLowerCase() === to.toLowerCase());
-  if(!u) return toast('НФТ', 'Получатель не найден');
-  n.owner = u.id;
-  toast('НФТ', 'Передано: '+u.login);
-  renderNFT();
-}
-function sellNFT(id){
-  const n = NFTS.find(x=>x.id===id);
-  if(!n || n.owner !== ME.id) return;
-  const price = Number(prompt('Цена продажи в токенах:', String(n.price)));
-  if(!price || price <= 0) return;
-  ME.tokens += price;
-  n.owner = null;
-  n.price = price;
-  $('tokensCount').textContent = fmt(ME.tokens);
-  TX.unshift({ id: Date.now(), title: 'Продажа «'+n.name+'»', amount: price, created_at: new Date().toISOString() });
-  toast('НФТ', 'Продано за ' + price + ' токенов');
-  renderNFT();
+  `).join('') : '<div style="color:var(--muted);text-align:center;padding:10px">Нет хештегов</div>';
 }
 
 /* ==================== ПРОФИЛЬ СОБЕСЕДНИКА ==================== */
 function openPeerProfile(){
   if(!CURRENT_CHAT) return;
-  if(CURRENT_CHAT.type === 'dm' && CURRENT_CHAT.peer_id){
+  if(CURRENT_CHAT.type === 'private' && CURRENT_CHAT.peer_id){
     const u = USERS.find(x=>x.id===CURRENT_CHAT.peer_id);
     if(!u) return toast('Профиль','Пользователь не найден');
     $('ppAvatar').textContent = u.avatar_emoji || u.login[0].toUpperCase();
-    $('ppName').innerHTML = esc(u.login) + (u.is_friend?' <span class="friend-heart">❤️</span>':'');
+    $('ppName').innerHTML = esc(u.login);
     $('ppStatus').textContent = u.is_online ? 'в сети' : 'был(а) недавно';
     $('ppDesc').textContent = u.bio || '—';
     $('peerProfile').classList.add('open');
@@ -905,30 +793,95 @@ function toast(t1, t2){
 function onSearchInput(){
   const q = $('searchInput').value.trim().toLowerCase();
   if(!q) return renderChats();
-  const filtered = CHATS.filter(c => c.title.toLowerCase().includes(q));
+  const filtered = CHATS.filter(c => (c.name||c.title||'').toLowerCase().includes(q));
   $('chatList').innerHTML = filtered.length ? filtered.map(c => `
     <div class="chat-item ${CURRENT_CHAT && CURRENT_CHAT.id===c.id?'active':''}" onclick="openChat(${c.id})">
-      <div class="avatar">${esc((c.title||'?')[0].toUpperCase())}</div>
-      <div class="meta"><div class="name">${esc(c.title)}</div><div class="last">${esc(c.last_message || '')}</div></div>
+      <div class="avatar">${esc((c.name||c.title||'?')[0].toUpperCase())}</div>
+      <div class="meta"><div class="name">${esc(c.name||c.title)}</div><div class="last">${esc(c.last_message || '')}</div></div>
     </div>`).join('') : '<div style="color:var(--muted);text-align:center;padding:20px;font-size:13px">Ничего не найдено</div>';
 }
+/* ==================== АВТОРИЗАЦИЯ ==================== */
+function switchTo(mode){
+  $('authMode').style.display = mode === 'login' ? 'block' : 'none';
+  $('regMode').style.display = mode === 'reg' ? 'block' : 'none';
+  $('auth').style.display = 'flex';
+}
 
+async function doLogin(){
+  const login = $('inLogin').value.trim();
+  const pass = $('inPass').value.trim();
+  if(!login || !pass) return showAuthErr('Заполни логин и пароль');
+  const res = await api('/auth/login', 'POST', { username: login, password: pass });
+  if(res.token){
+    localStorage.setItem('ink_token', res.token);
+    location.reload();
+  } else {
+    showAuthErr(res.error || 'Неверный логин или пароль');
+  }
+}
+
+async function doRegister(){
+  const login = $('regLogin').value.trim();
+  const pass = $('regPass').value.trim();
+  const pass2 = $('regPass2').value.trim();
+  const q = $('regQuestion').value.trim();
+  const a = $('regAnswer').value.trim();
+  if(login.length < 3) return showAuthErr('Логин минимум 3');
+  if(pass.length < 6) return showAuthErr('Пароль минимум 6');
+  if(pass !== pass2) return showAuthErr('Пароли не совпадают');
+  if(!q || !a) return showAuthErr('Заполни секретный вопрос и ответ');
+  const res = await api('/auth/register', 'POST', { username: login, password: pass, secretQuestion: q, secretAnswer: a });
+  if(res.token){
+    localStorage.setItem('ink_token', res.token);
+    location.reload();
+  } else {
+    showAuthErr(res.error || 'Ошибка регистрации');
+  }
+}
+
+function showAuthErr(msg){
+  const el = $('authMsg');
+  if(el){ el.textContent = msg; el.classList.add('err'); setTimeout(()=>el.classList.remove('err'), 3000); }
+}
+/* ==================== НЕДОСТАЮЩИЕ ФУНКЦИИ ==================== */
+function openEmojiPicker(){
+  toast('Эмодзи', 'Панель эмодзи скоро появится');
+}
+
+async function togglePeerBlock(){
+  if(!CURRENT_PEER_ID) return toast('Блокировка', 'Собеседник не выбран');
+  const res = await api('/users/me/block', 'POST', { user_id: CURRENT_PEER_ID, block: true });
+  if(res.ok || res.blocked){
+    toast('Блокировка', 'Пользователь заблокирован');
+    closePeerProfile();
+  } else {
+    toast('Ошибка', res.error || 'Не удалось заблокировать');
+  }
+}
+
+function openRecoveryBot(){
+  toast('Восстановление', 'Функция в разработке');
+}
 /* ==================== СТАРТ ==================== */
-async function init() {
-  if (!TOKEN) {
-    location.href = '/index.html'; // Если нет токена, на главную
+async function init(){
+  if(!TOKEN){
+    $('app').style.display = 'none';
+    $('auth').style.display = 'flex';
     return;
   }
   try {
     ME = await api('/users/me');
-    CHATS = await api('/chats');
-    USERS = await api('/users');
-    
-    $('tokensCount').textContent = fmt(ME.tokens);
+    if(ME.error) throw new Error(ME.error);
+    CHATS = await api('/chats') || [];
+    USERS = await api('/users') || [];
+    $('tokensCount').textContent = fmt(ME.tokens || 0);
     renderChats();
-  } catch (e) {
+    $('app').style.display = 'flex';
+    $('auth').style.display = 'none';
+  } catch(e){
     localStorage.removeItem('ink_token');
-    location.reload();
+    $('app').style.display = 'none';
+    $('auth').style.display = 'flex';
   }
 }
 init();
